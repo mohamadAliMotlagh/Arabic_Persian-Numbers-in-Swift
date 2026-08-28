@@ -1,8 +1,4 @@
 {
   "name": "Arabic/Persian Numbers in Swift",
-  "build": {
-    "dockerfile": "Dockerfile",
-    "context": "."
-  },
-  "install": "swift --version && swiftc --version"
+  "install": "bash .cursor/install.sh"
 }
