@@ -26,21 +26,23 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     pkg-config \
     zlib1g-dev
 
-# 2. Install Swiftly if it is not already present.
+# 2. Install Swiftly and the latest stable Swift toolchain if not already present.
 if [ ! -x "$SWIFTLY_HOME/bin/swiftly" ]; then
     tmp="$(mktemp -d)"
     curl -fsSL "https://download.swift.org/swiftly/linux/swiftly-$(uname -m).tar.gz" \
         -o "$tmp/swiftly.tar.gz"
     tar -C "$tmp" -zxf "$tmp/swiftly.tar.gz"
-    "$tmp/swiftly" init --assume-yes --skip-install
+    "$tmp/swiftly" init --assume-yes
     rm -rf "$tmp"
 fi
 
 # shellcheck source=/dev/null
 . "$SWIFTLY_HOME/env.sh"
 
-# 3. Install the latest stable Swift toolchain if none is in use yet.
-if ! swiftly use --print-location >/dev/null 2>&1; then
+# 3. Ensure a Swift toolchain is actually installed and in use (covers the case
+#    where Swiftly exists but no toolchain was installed yet).
+if ! swiftly use --print-location >/dev/null 2>&1 \
+    || [ ! -x "$(swiftly use --print-location)/usr/bin/swift" ]; then
     swiftly install latest --use
 fi
 
